@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>土地の見方ガイド｜土地しらべ</title>
+<meta name="description" content="土地の価格や住みやすさに影響する要素を、交通・施設・まちづくり・人口・災害・土地そのものの6つに分けて、なぜ大事か、どこで確認できるかを解説します。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12110d);--ink:light-dark(#141414,#f3efe4);--soft:light-dark(#5b5b55,#b8b2a2);--map:light-dark(#f4c62a,#3a3012);--line:light-dark(#e2ddcf,#2f2c24);--card:light-dark(#fbf8ef,#1c1a14);--acc:#e8432d;--ok:light-dark(#1f7a3f,#6fd08f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{background:var(--map);padding:16px 16px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;max-width:880px;margin:0 auto}
+.brand{font-weight:900;font-size:15px;display:flex;align-items:center;gap:8px;text-decoration:none}
+.brand i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--acc);display:inline-block}
+.top a{font-weight:700;font-size:14px}
+.hd{max-width:880px;margin:0 auto}
+h1{margin:18px 0 8px;font-size:clamp(30px,5.5vw,46px);font-weight:900;line-height:1.1}
+.hd p{margin:0;max-width:36em}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav div{max-width:880px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto;white-space:nowrap}
+nav a{text-decoration:none;font-weight:700;font-size:14px;padding:12px 10px;flex:none}
+main{max-width:880px;margin:0 auto;padding:10px 16px 40px}
+section{padding-top:26px}
+h2{font-size:26px;font-weight:900;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 span{width:34px;height:34px;border-radius:9px;background:var(--map);display:grid;place-items:center;font-size:16px;flex:none}
+.intro{color:var(--soft);margin:0 0 12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.item h3{margin:0 0 4px;font-size:18px;font-weight:900}
+.item p{margin:4px 0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:1px 10px}
+.up{background:light-dark(#dff3e4,#16351f);color:var(--ok)}
+.down{background:light-dark(#fde2dd,#3a1712);color:var(--acc)}
+.where{font-size:14px;color:var(--soft)}
+.box{border-left:4px solid var(--acc);padding:6px 14px;margin:22px 0;background:var(--card)}
+footer{max-width:880px;margin:0 auto;padding:16px;font-size:13px;color:var(--soft);border-top:1px solid var(--line)}
+html{scroll-padding-top:56px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><a class="brand" href="index.html"><i></i>土地しらべ</a><a href="index.html">地図に戻る</a></div>
+  <div class="hd">
+    <h1>土地の見方ガイド</h1>
+    <p>土地の価格や住みやすさは、その土地だけでなく、周りの交通・施設・まちづくり・災害リスクで大きく変わります。買う前に確認したいポイントを6つに分けてまとめました。</p>
+  </div>
+</header>
+<nav><div id="toc"></div></nav>
+<main id="main"></main>
+<footer>このページは一般的な考え方をまとめた参考情報です。個別の土地の判断は、自治体の窓口、不動産会社、専門家（不動産鑑定士・土地家屋調査士・建築士など）にも確認してください。</footer>
+
+<script>
+{
+const G=[
+ {id:'traffic',n:'1',t:'交通・道路',i:'通勤や通学のしやすさは、土地の価格にいちばん強く表れます。',items:[
+  ['駅までの距離・新しい駅や路線','駅から近いほど価格は高く、値下がりもしにくい傾向があります。新駅や路線の延伸が決まると、周辺の価格が上がることがあります。','up','鉄道会社・自治体の発表、地図'],
+  ['都市計画道路の予定地','将来道路をつくる計画の線です。敷地にかかると、建てられる建物に制限が出たり、将来立ち退きの対象になったりします。一方で、近くに道路ができると便利になります。','both','自治体の都市計画図（都市計画課の窓口・ウェブ）'],
+  ['インターチェンジ・バイパスの開通','車での移動が便利になり、物流施設や店が増えやすくなります。交通量が増えて騒がしくなる面もあります。','both','国・県の道路事業の発表'],
+  ['前の道路の幅','幅4m未満の道路に面した土地は、建て替えのときに敷地の一部を道路として下げる（セットバック）必要があり、使える面積が減ります。','down','現地、役所の建築指導課（道路の種類の確認）']]},
+ {id:'facility',n:'2',t:'施設',i:'毎日の暮らしの便利さと、街の将来の人の流れに関わります。',items:[
+  ['大型商業施設（イオンなど）の出店・撤退','出店すると買い物が便利になり、人が集まって周辺の価値が上がりやすくなります。撤退すると逆の影響が出ます。渋滞が増えることもあります。','both','企業の出店発表、自治体の大規模小売店舗の届出'],
+  ['病院・学校の新設や統廃合','近くにあると子育て世帯に人気が出ます。学校の統廃合で通学距離が長くなることもあります。人気の学区は価格が高めです。','both','自治体の教育委員会・医療計画'],
+  ['工場・物流施設の進出や撤退','雇用が増えると人口が増え、住宅の需要も高まります。大きな工場の撤退は地域経済に響きます。','both','企業・自治体の発表'],
+  ['嫌われやすい施設','ごみ処理場、火葬場、墓地、高圧線、大きな幹線道路の近くなどは、価格が低めになりやすいです。気になるかどうかは人によります。','down','地図、現地']]},
+ {id:'plan',n:'3',t:'まちづくり・規制',i:'その土地に何が建てられるか、街がどちらに向かうかを決めるルールです。',items:[
+  ['用途地域・建ぺい率・容積率','住宅地・商業地・工業地などの区分と、建てられる建物の大きさの上限です。思っていた家が建てられないこともあるので、必ず確認しましょう。','both','自治体の都市計画図、重要事項説明'],
+  ['市街化調整区域','原則として家を建てにくい区域です。価格は安いですが、建築の許可が必要だったり、売るときに買い手が見つかりにくかったりします。','down','自治体の都市計画図'],
+  ['立地適正化計画（居住誘導区域）','自治体が「これから人に住んでほしい区域」を決めた計画です。区域の外は、将来、店や公共サービスが減っていく可能性があります。','both','自治体の立地適正化計画'],
+  ['再開発・区画整理','駅前の再開発や区画整理が進むと、街がきれいになり便利になって、価格が上がりやすくなります。工事中は不便な時期もあります。','up','自治体のまちづくり計画']]},
+ {id:'people',n:'4',t:'人口・経済',i:'長い目で見た土地の需要を左右します。',items:[
+  ['人口・世帯数の増減','人口が増えている地域は住宅の需要が続きやすく、減っている地域は価格が下がりやすい傾向があります。','both','国勢調査、自治体の人口統計、将来推計人口'],
+  ['地価の過去の推移','ここ数年上がっているか下がっているかは、地域の勢いの目安になります。ただし過去の動きが今後も続くとは限りません。','both','地価公示・都道府県地価調査、不動産情報ライブラリ'],
+  ['空き家の多さ','空き家が多い地域は、需要が弱まっているサインのことがあります。','down','住宅・土地統計調査、自治体の空き家対策計画'],
+  ['子育て支援などの住民サービス','医療費の助成や保育の充実などは、子育て世帯が集まる理由になります。','up','自治体のウェブサイト']]},
+ {id:'hazard',n:'5',t:'災害・環境',i:'命と財産に関わるので、価格以上に大事なポイントです。',items:[
+  ['洪水・津波・高潮の浸水想定','大雨や津波で浸水すると想定される区域と深さです。区域内は保険料が高くなったり、建物に工夫が必要になったりします。','down','ハザードマップポータルサイト、自治体のハザードマップ'],
+  ['土砂災害警戒区域・特別警戒区域','がけ崩れ・土石流・地すべりのおそれがある区域です。特別警戒区域では、建物の構造に規制がかかります。','down','ハザードマップポータルサイト、都道府県の指定図'],
+  ['液状化・地盤・昔の地形','元は田んぼ・沼・川・海だった場所は、地盤が弱く液状化しやすいことがあります。地盤改良の費用がかかる場合もあります。','down','自治体の液状化マップ、国土地理院の土地条件図・昔の航空写真'],
+  ['騒音・におい','線路、幹線道路、空港、工場の近くは、時間帯によって音やにおいが気になることがあります。','down','現地（平日・休日、昼・夜で確認）']]},
+ {id:'land',n:'6',t:'土地そのもの',i:'ネットではわかりにくく、現地や不動産会社で確かめる必要があるポイントです。',items:[
+  ['土地の形・向き・日当たり','四角い土地は使いやすく、旗竿地や三角の土地は価格が安めな代わりに建て方に工夫が必要です。南側が開けていると日当たりが良くなります。','both','現地、測量図'],
+  ['接道（道路への接し方）','原則として幅4m以上の道路に2m以上接していないと、家を建てられません（再建築不可）。','down','重要事項説明、役所の建築指導課'],
+  ['高低差・擁壁','道路や隣の土地と高さが違うと、擁壁（土留めの壁）の作り直しなどで大きな費用がかかることがあります。古い擁壁は特に注意が必要です。','down','現地、擁壁の検査済証の有無'],
+  ['境界・越境・埋設物','隣との境界がはっきりしているか、木や塀がはみ出していないか、地中に古い基礎などが残っていないかを確認しましょう。','down','境界確定図、売主・不動産会社への確認']]}
+];
+const toc=document.getElementById('toc'),main=document.getElementById('main');
+const tagHTML={up:'<span class="tag up">上がりやすい</span>',down:'<span class="tag down">下がりやすい・注意</span>',both:'<span class="tag up">上がる面</span><span class="tag down">下がる面</span>'};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+toc.innerHTML=G.map(g=>`<a href="#${g.id}">${g.n}. ${esc(g.t)}</a>`).join('');
+main.innerHTML=G.map(g=>`<section id="${g.id}"><h2><span>${g.n}</span>${esc(g.t)}</h2><p class="intro">${esc(g.i)}</p>${g.items.map(([h,p,k,w])=>`<div class="item"><h3>${esc(h)}</h3><div class="tags">${tagHTML[k]}</div><p>${esc(p)}</p><p class="where">確認できるところ：${esc(w)}</p></div>`).join('')}</section>`).join('')+'<div class="box"><b>土地しらべで確認するには</b><br>地図で気になる土地にピンを刺すと、危険区域と近くの公示地価がわかります。「Claudeでこの土地をチェック」を押すと、ここに書いた項目をもとに、その土地のメリット・デメリットをまとめます。<br><a href="index.html">地図を開く</a></div>';
+}
+</script>
+</body>
+</html>
