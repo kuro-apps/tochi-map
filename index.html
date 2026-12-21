@@ -44,7 +44,13 @@ form input{flex:1;border:0;background:transparent;color:var(--ink);font-size:16p
 .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
 .row:last-child{border-bottom:0}
 .row span:last-child{font-weight:700;text-align:right}
-.bad{color:var(--acc)}.good{color:var(--ok)}.unk{color:var(--soft);font-weight:400!important}
+.bad{color:var(--acc)}.good{color:var(--ok)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:0;background:var(--line)}
+.row.ok .dot{background:var(--ok)}.row.ng .dot{background:var(--acc)}
+.row.ok span:last-child{font-weight:400}
+.row.ng span{color:var(--acc);font-weight:700}
+.hsum{margin:0 0 6px;font-size:18px;font-weight:900}
+.hsum.ng{color:var(--acc)}.hsum.ok{color:var(--ok)}.unk{color:var(--soft);font-weight:400!important}
 .inp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.inp label:first-child{grid-column:1/-1}
 .inp label{font-size:13px;color:var(--soft);display:grid;gap:4px}
 .inp input,.inp select{font-size:16px;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
@@ -99,8 +105,8 @@ footer{max-width:1240px;margin:0 auto;padding:18px 16px 30px;font-size:12px;colo
     <h2>ピンを刺した場所</h2>
     <p class="addr" id="addr"></p>
     <div class="grid">
-      <div class="box"><h3>危険区域（国のハザードマップ）</h3><div id="haz"></div></div>
-      <div class="box"><h3>近くの公示地価・地価調査</h3><div id="chika"></div></div>
+      <div class="box"><h3>危険区域（国のハザードマップ）</h3><p class="hsum" id="hazsum"></p><div id="haz"></div></div>
+      <div class="box"><h3>いちばん近い公示地価</h3><div id="chika"></div></div>
       <div class="box"><h3>物件の価格と広さ（任意）</h3>
         <div class="inp">
           <label>価格（万円）<input id="price" type="number" inputmode="numeric" min="0" placeholder="例：2980"></label>
@@ -132,7 +138,7 @@ const gsiAttr='<a href="https://maps.gsi.go.jp/development/ichiran.html" target=
 const hzAttr='<a href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータル</a>';
 const BASES={pale:L.tileLayer(GSI+'pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:gsiAttr}),std:L.tileLayer(GSI+'std/{z}/{x}/{y}.png',{maxZoom:18,attribution:gsiAttr}),photo:L.tileLayer(GSI+'seamlessphoto/{z}/{x}/{y}.jpg',{maxZoom:18,attribution:gsiAttr})};
 const HAZ={
-  flood:{p:'01_flood_l2_shinsuishin_data',n:'洪水（想定最大規模）',depth:true},
+  flood:{p:'01_flood_l2_shinsuishin_data',n:'洪水',depth:true},
   doseki:{p:'05_dosekiryukeikaikuiki',n:'土石流',sed:true},
   kyukei:{p:'05_kyukeishakeikaikuiki',n:'がけ崩れ',sed:true},
   jisuberi:{p:'05_jisuberikeikaikuiki',n:'地すべり',sed:true},
@@ -186,16 +192,21 @@ function floodLevel(c){let best=null,bd=1e9;for(const f of FLOOD){const d=(c[0]-
 let hazState={};
 async function judge(lat,lng){
   const box=$('haz');box.innerHTML='';hazState={};
-  const rows={};Object.entries(HAZ).forEach(([k,h])=>{const r=el('div',null,'row');r.append(el('span',h.n));const v=el('span','確認中…','unk');r.append(v);box.append(r);rows[k]=v});
+  const hs=$('hazsum');hs.textContent='確認中…';hs.className='hsum unk';
+  const rows={};Object.entries(HAZ).forEach(([k,h])=>{const r=el('div',null,'row');const nm=el('span');nm.append(el('i',null,'dot'),document.createTextNode(h.n));r.append(nm);const v=el('span','確認中…','unk');r.append(v);box.append(r);rows[k]=v});
+  const mark=(k,ng)=>{const v=rows[k];v.parentNode.className='row '+(ng?'ng':'ok');v.textContent=ng?'注意（区域内）':'区域外';v.className=''};
   await Promise.all(Object.entries(HAZ).map(async([k,h])=>{
     const v=rows[k];
     try{const c=await pixel(h.p,lat,lng);
-      if(c[3]<40){v.textContent='区域外';v.className='good';hazState[k]=0;return}
-      if(h.depth){const f=floodLevel(c);v.textContent=`区域内（浸水の深さ ${f[2]} の目安）`;v.className='bad';hazState[k]=f[0]+1;return}
-      if(h.sed){const special=c[0]>200&&c[1]<110&&c[2]<110;v.textContent=special?'特別警戒区域内':'警戒区域内';v.className='bad';hazState[k]=special?2:1;return}
-      v.textContent='区域内';v.className='bad';hazState[k]=1;
-    }catch(e){v.textContent='自動で判定できません（地図の色で確認）';v.className='unk';delete hazState[k]}
+      if(c[3]<40){mark(k,false);hazState[k]=0;return}
+      mark(k,true);
+      if(h.depth){const f=floodLevel(c);hazState[k]=f[0]+1;return}
+      if(h.sed){const special=c[0]>200&&c[1]<110&&c[2]<110;hazState[k]=special?2:1;return}
+      hazState[k]=1;
+    }catch(e){v.textContent='判定できません';v.className='unk';delete hazState[k]}
   }));
+  const n=Object.values(hazState).filter(x=>x>0).length,u=Object.keys(HAZ).length-Object.keys(hazState).length;
+  hs.textContent=`注意が${n}個あります`+(u?`（${u}個は判定できません）`:'');hs.className='hsum '+(n?'ng':'ok');
   updateCheck();
 }
 
@@ -209,7 +220,7 @@ function setPin(lat,lng,label){
   fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lng}`).then(r=>r.json()).then(j=>{const res=j&&j.results;if(res){cur.muni=String(res.muniCd||'').replace(/\D/g,'');if(!label&&res.lv01Nm&&res.lv01Nm!=='－'){$('addr').textContent=`${res.lv01Nm} 付近（緯度 ${lat.toFixed(5)}／経度 ${lng.toFixed(5)}）`}}updateCheck()}).catch(()=>{});
   const nb=$('chika');nb.innerHTML='';
   if(!CHIKA){nb.append(el('p','公示地価のデータは準備中です。','unk'))}
-  else{const near=nearest(lat,lng,3);if(!near.length)nb.append(el('p','近く（約5km以内）に地点がありません。','unk'));
+  else{const near=nearest(lat,lng,1);if(!near.length)nb.append(el('p','近く（約5km以内）に地点がありません。','unk'));
     near.forEach(([d,p])=>{const r=el('div',null,'row');r.append(el('span',`${p[5]?String(p[5]).slice(0,22):'地点'}（約${d<1000?Math.round(d/10)*10+'m':(d/1000).toFixed(1)+'km'}）`));r.append(el('span',`${yen(p[2])}／㎡（坪 約${yen(tb(p[2]))}）`));nb.append(r)});
     cur.koji=near.length?near[0][1][2]:0}
   judge(lat,lng);updateCheck();
