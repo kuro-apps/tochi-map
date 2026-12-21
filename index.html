@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>土地しらべ 地図｜買う前に土地のリスクを確認</title>
+<title>① 地図で見る｜土地しらべ</title>
 <meta name="description" content="気になる土地の住所を検索してピンを刺すと、洪水・土砂災害などの危険区域と近くの公示地価がすぐわかります。Claudeでメリット・デメリットのチェックもできます。">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
@@ -14,10 +14,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Got
 a{color:inherit}
 button,input,select{font:inherit}
 header{background:var(--map);padding:14px 16px 16px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .brand{font-weight:900;font-size:15px;display:flex;align-items:center;gap:8px}
 .brand i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--acc);display:inline-block}
-.top a{font-weight:700;font-size:14px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.nav .brand{margin-right:auto;text-decoration:none}
+.nav a.tab{font-weight:700;font-size:14px;text-decoration:none;padding:0 14px;min-height:38px;border-radius:99px;background:var(--bg);color:var(--ink);display:inline-flex;align-items:center}
+.nav a.tab.on{background:var(--ink);color:var(--bg)}
+.nav a.tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 h1{margin:10px 0 4px;font-size:clamp(24px,4.5vw,36px);font-weight:900;line-height:1.15}
 .lead{margin:0 0 12px;font-size:15px;max-width:40em}
 form{display:flex;gap:8px;max-width:720px;background:var(--bg);padding:6px;border-radius:12px}
@@ -73,8 +76,8 @@ footer{max-width:1240px;margin:0 auto;padding:18px 16px 30px;font-size:12px;colo
 </head>
 <body>
 <header>
-  <div class="top"><div class="brand"><i></i>土地しらべ</div><a href="guide.html">土地の見方ガイド</a></div>
-  <h1>買う前に、その土地のリスクを確認</h1>
+  <nav class="nav" aria-label="ページ"><div class="brand"><i></i>土地しらべ（仮）</div><a class="tab on" href="index.html" aria-current="page">① 地図で見る</a><a class="tab" id="toClaude" href="https://claude.ai/artifact/CJrvj4S7kXQDxoBrZtGE99" target="_blank" rel="noopener">② Claudeで調べる</a><a class="tab" href="guide.html">見方ガイド</a></nav>
+  <h1>災害の危険と土地の値段を、地図ですぐ確認</h1>
   <p class="lead">気になる物件の住所を検索して、地図にピンを刺してください。危険区域と近くの土地価格がすぐわかります。</p>
   <form id="sf"><input id="sq" type="search" placeholder="住所を入力（例：横浜市港北区日吉本町1丁目）" aria-label="住所" autocomplete="off"><button class="btn" type="submit">検索</button></form>
   <div id="hits"></div>
@@ -161,7 +164,7 @@ const PRICE_COLORS=[[30000,'#2c7bb6'],[60000,'#00a6ca'],[100000,'#90eb9d'],[2000
 const pcol=v=>PRICE_COLORS.find(([m])=>v<m)[1];
 const tb=v=>Math.round(v*3.30579);
 const yen=v=>v>=10000?(Math.round(v/1000)/10)+'万円':v.toLocaleString()+'円';
-fetch('data/chika.json').then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){CHIKA=d;drawChika();legend()}}).catch(()=>{});
+fetch('data/chika.json').then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){CHIKA=d;drawChika();legend();if(cur)setPin(cur.lat,cur.lng,cur.label)}}).catch(()=>{});
 function legend(){const lg=$('legend');lg.hidden=false;lg.innerHTML='';lg.append(el('b','公示地価（1㎡あたり／坪あたり）'));lg.append(el('br'));let prev=0;PRICE_COLORS.forEach(([m,c])=>{const s=el('span');const i=el('i');i.style.background=c;s.append(i,document.createTextNode(m===Infinity?`${yen(prev)}以上（坪${yen(tb(prev))}以上）`:`〜${yen(m)}（坪〜${yen(tb(m))}）`));lg.append(s,el('br'));prev=m})}
 function drawChika(){
   chikaLayer.clearLayers();
@@ -214,10 +217,10 @@ async function judge(lat,lng){
 let pin=null,cur=null;
 function setPin(lat,lng,label){
   if(pin)pin.setLatLng([lat,lng]);else pin=L.marker([lat,lng],{icon:L.divIcon({className:'ctr',iconSize:[22,22],iconAnchor:[11,22]})}).addTo(map);
-  cur={lat,lng,muni:'',addr:label||''};
+  cur={lat,lng,muni:'',addr:label||'',label};
   $('hint').hidden=true;$('nopin').hidden=true;$('pinbox').hidden=false;
   $('addr').textContent=label||`緯度 ${lat.toFixed(5)}／経度 ${lng.toFixed(5)}`;
-  fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lng}`).then(r=>r.json()).then(j=>{const res=j&&j.results;if(res){cur.muni=String(res.muniCd||'').replace(/\D/g,'');if(!label&&res.lv01Nm&&res.lv01Nm!=='－'){$('addr').textContent=`${res.lv01Nm} 付近（緯度 ${lat.toFixed(5)}／経度 ${lng.toFixed(5)}）`}}updateCheck()}).catch(()=>{});
+  fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lng}`).then(r=>r.json()).then(j=>{const res=j&&j.results;if(res){cur.muni=String(res.muniCd||'').replace(/\D/g,'');if(!label&&res.lv01Nm&&res.lv01Nm!=='－'){cur.addr=res.lv01Nm;$('addr').textContent=`${res.lv01Nm} 付近（緯度 ${lat.toFixed(5)}／経度 ${lng.toFixed(5)}）`}}updateCheck()}).catch(()=>{});
   const nb=$('chika');nb.innerHTML='';
   if(!CHIKA){nb.append(el('p','公示地価のデータは準備中です。','unk'))}
   else{const near=nearest(lat,lng,1);if(!near.length)nb.append(el('p','近く（約5km以内）に地点がありません。','unk'));
@@ -243,7 +246,7 @@ function updateCheck(){
   if(cur.koji)tok.push('k'+cur.koji);
   const H={flood:'f',doseki:'d',kyukei:'y',jisuberi:'j',tsunami:'t',takashio:'s'};
   Object.entries(H).forEach(([k,c])=>{if(k in hazState)tok.push(c+hazState[k])});
-  $('check').href=CHECK_URL+'#'+tok.join('-');
+  $('check').href=CHECK_URL+'#'+tok.join('-')+(cur.addr?'&q='+encodeURIComponent(cur.addr):'');$('toClaude').href=$('check').href;
 }
 const r1=v=>String(Math.round(v*10)/10);
 $('area').addEventListener('input',()=>{const v=Number($('area').value);$('tsubo').value=$('area').value===''||!(v>=0)?'':r1(v/3.30579);updateCheck()});
@@ -260,6 +263,8 @@ $('sf').addEventListener('submit',async e=>{
     list.forEach(f=>{const b=el('button',f.properties&&f.properties.title||'');b.type='button';b.onclick=()=>go(f);hb.append(b)});
   }catch(err){hb.innerHTML='';hb.append(el('div','検索できませんでした。時間をおいて試してください。','unk'))}
 });
+$('sq').addEventListener('input',()=>{if(cur)return;const q=$('sq').value.trim();$('toClaude').href=CHECK_URL+(q?'#q='+encodeURIComponent(q):'')});
+{const h=location.hash.slice(1);if(h.startsWith('q=')){let q='';try{q=decodeURIComponent(h.slice(2)).trim()}catch(e){}if(q){$('sq').value=q;$('toClaude').href=CHECK_URL+'#q='+encodeURIComponent(q);setTimeout(()=>$('sf').requestSubmit(),0)}}}
 function go(f){const c=f.geometry&&f.geometry.coordinates;if(!c)return;$('hits').innerHTML='';map.setView([c[1],c[0]],16);setPin(c[1],c[0],f.properties&&f.properties.title)}
 }
 </script>
