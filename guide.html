@@ -3,19 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>土地の見方ガイド｜土地しらべ</title>
+<title>見方ガイド｜土地しらべ</title>
 <meta name="description" content="土地の価格や住みやすさに影響する要素を、交通・施設・まちづくり・人口・災害・土地そのものの6つに分けて、なぜ大事か、どこで確認できるかを解説します。">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12110d);--ink:light-dark(#141414,#f3efe4);--soft:light-dark(#5b5b55,#b8b2a2);--map:light-dark(#f4c62a,#3a3012);--line:light-dark(#e2ddcf,#2f2c24);--card:light-dark(#fbf8ef,#1c1a14);--acc:#e8432d;--ok:light-dark(#1f7a3f,#6fd08f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12110d);--ink:light-dark(#141414,#f3efe4);--soft:light-dark(#5b5b55,#b8b2a2);--map:light-dark(#f4c62a,#3a3012);--line:light-dark(#e2ddcf,#2f2c24);--card:light-dark(#fbf8ef,#1c1a14);--acc:#e8432d;--ok:light-dark(#1f7a3f,#6fd08f);--gd:light-dark(#d9d6cf,#2c2a25)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
-header{background:var(--map);padding:16px 16px 28px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;max-width:880px;margin:0 auto}
+header{background:var(--gd);padding:16px 16px 28px}
+.nav{max-width:880px;margin:0 auto}
 .brand{font-weight:900;font-size:15px;display:flex;align-items:center;gap:8px;text-decoration:none}
 .brand i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--acc);display:inline-block}
-.top a{font-weight:700;font-size:14px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.nav .brand{margin-right:auto;text-decoration:none}
+.nav a.tab{font-weight:700;font-size:14px;text-decoration:none;padding:0 14px;min-height:38px;border-radius:99px;background:var(--bg);color:var(--ink);display:inline-flex;align-items:center}
+.nav a.tab.on{background:var(--ink);color:var(--bg)}
+.nav a.tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hd{max-width:880px;margin:0 auto}
 h1{margin:18px 0 8px;font-size:clamp(30px,5.5vw,46px);font-weight:900;line-height:1.1}
 .hd p{margin:0;max-width:36em}
@@ -25,7 +29,7 @@ nav a{text-decoration:none;font-weight:700;font-size:14px;padding:12px 10px;flex
 main{max-width:880px;margin:0 auto;padding:10px 16px 40px}
 section{padding-top:26px}
 h2{font-size:26px;font-weight:900;margin:0 0 6px;display:flex;align-items:center;gap:10px}
-h2 span{width:34px;height:34px;border-radius:9px;background:var(--map);display:grid;place-items:center;font-size:16px;flex:none}
+h2 span{width:34px;height:34px;border-radius:9px;background:var(--gd);display:grid;place-items:center;font-size:16px;flex:none}
 .intro{color:var(--soft);margin:0 0 12px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
 .item h3{margin:0 0 4px;font-size:18px;font-weight:900}
@@ -43,9 +47,9 @@ html{scroll-padding-top:56px}
 </head>
 <body>
 <header>
-  <div class="top"><a class="brand" href="index.html"><i></i>土地しらべ</a><a href="index.html">地図に戻る</a></div>
+  <nav class="nav" aria-label="ページ"><a class="brand" href="index.html"><i></i>土地しらべ（仮）</a><a class="tab" href="index.html">① 地図で見る</a><a class="tab" href="https://claude.ai/artifact/CJrvj4S7kXQDxoBrZtGE99" target="_blank" rel="noopener">② Claudeで調べる</a><a class="tab on" href="guide.html" aria-current="page">見方ガイド</a></nav>
   <div class="hd">
-    <h1>土地の見方ガイド</h1>
+    <h1>土地を見るときのポイント集</h1>
     <p>土地の価格や住みやすさは、その土地だけでなく、周りの交通・施設・まちづくり・災害リスクで大きく変わります。買う前に確認したいポイントを6つに分けてまとめました。</p>
   </div>
 </header>
