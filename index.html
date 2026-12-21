@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12110d);--ink:light-dark(#141414,#f3efe4);--soft:light-dark(#5b5b55,#b8b2a2);--map:light-dark(#f4c62a,#3a3012);--line:light-dark(#e2ddcf,#2f2c24);--card:light-dark(#fbf8ef,#1c1a14);--acc:#e8432d;--ok:light-dark(#1f7a3f,#6fd08f)}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#12110d);--ink:light-dark(#141414,#f3efe4);--soft:light-dark(#5b5b55,#b8b2a2);--map:light-dark(#fbe7a1,#3a3012);--line:light-dark(#e2ddcf,#2f2c24);--card:light-dark(#fbf8ef,#1c1a14);--acc:#e8432d;--ok:light-dark(#1f7a3f,#6fd08f)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
@@ -65,11 +65,10 @@ form input{flex:1;border:0;background:transparent;color:var(--ink);font-size:16p
 .empty{color:var(--soft)}
 .ctr{background:var(--acc);border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .leaflet-popup-content{font:14px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif}
-.sites{max-width:1240px;margin:0 auto;padding:6px 16px 4px}
-.sites h3{margin:0 0 8px;font-size:17px;font-weight:900}
-.sites div{display:flex;flex-wrap:wrap;gap:8px}
-.sites a{border:2px solid var(--ink);border-radius:10px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;font-weight:700;text-decoration:none}
-.sites p{font-size:12px;color:var(--soft);margin:8px 0 0}
+.go{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 10px}
+.go b{font-size:13px;margin-right:2px}
+.go a{background:var(--bg);color:var(--ink);border-radius:8px;padding:0 12px;min-height:36px;display:inline-flex;align-items:center;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.go small{flex-basis:100%;font-size:11px;color:var(--soft)}
 footer{max-width:1240px;margin:0 auto;padding:18px 16px 30px;font-size:12px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -78,6 +77,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 16px 30px;font-size:12px;colo
 <header>
   <nav class="nav" aria-label="ページ"><div class="brand"><i></i>土地しらべ（仮）</div><a class="tab on" href="index.html" aria-current="page">① 地図で見る</a><a class="tab" id="toClaude" href="https://claude.ai/artifact/CJrvj4S7kXQDxoBrZtGE99" target="_blank" rel="noopener">② Claudeで調べる</a><a class="tab" href="guide.html">見方ガイド</a></nav>
   <h1>災害の危険と土地の値段を、地図ですぐ確認</h1>
+  <div class="go"><b>物件を探す</b><a href="https://suumo.jp/" target="_blank" rel="nofollow noopener">SUUMO</a><a href="https://www.homes.co.jp/" target="_blank" rel="nofollow noopener">LIFULL HOME'S</a><a href="https://www.athome.co.jp/" target="_blank" rel="nofollow noopener">アットホーム</a><a href="https://www.fudousan.or.jp/" target="_blank" rel="nofollow noopener">不動産ジャパン</a><small>外部のサイトが開きます。これらのサイトとは提携していません。</small></div>
   <p class="lead">気になる物件の住所を検索して、地図にピンを刺してください。危険区域と近くの土地価格がすぐわかります。</p>
   <form id="sf"><input id="sq" type="search" placeholder="住所を入力（例：横浜市港北区日吉本町1丁目）" aria-label="住所" autocomplete="off"><button class="btn" type="submit">検索</button></form>
   <div id="hits"></div>
@@ -122,11 +122,6 @@ footer{max-width:1240px;margin:0 auto;padding:18px 16px 30px;font-size:12px;colo
     <div class="cta"><a class="btn" id="check" href="#" target="_blank" rel="noopener">Claudeでこの土地をチェック</a><small>メリット・デメリット、価格の材料、買う前に確認することを、あなたのClaudeが調べます（Claudeのアカウントが必要です）。</small></div>
     <p class="note">危険区域の判定は、国のハザードマップの色から読み取った目安です。区域の外でも安全とは限りません。必ず各自治体のハザードマップでも確認してください。公示地価は国が決めた基準の土地価格で、実際の売買価格とは異なります。</p>
   </div>
-</section>
-<section class="sites">
-  <h3>土地の売り物件を探す</h3>
-  <div><a href="https://suumo.jp/" target="_blank" rel="nofollow noopener">SUUMO</a><a href="https://www.homes.co.jp/" target="_blank" rel="nofollow noopener">LIFULL HOME'S</a><a href="https://www.athome.co.jp/" target="_blank" rel="nofollow noopener">アットホーム</a><a href="https://www.fudousan.or.jp/" target="_blank" rel="nofollow noopener">不動産ジャパン</a></div>
-  <p>外部のサイトが開きます。このサイトは、これらのサイトと提携していません。気になる物件が見つかったら、住所を検索してピンを刺してください。</p>
 </section>
 <footer>地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>／住所検索：国土地理院／災害リスク：<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/opendata.html" target="_blank" rel="noopener">ハザードマップポータルサイト</a>（国土交通省・都道府県）／地価：<a href="https://nlftp.mlit.go.jp/ksj/" target="_blank" rel="noopener">国土数値情報（地価公示・都道府県地価調査）</a>（国土交通省）を加工して作成。このサイトは参考情報で、正式な評価ではありません。</footer>
 
