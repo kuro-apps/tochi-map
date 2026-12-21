@@ -142,16 +142,17 @@ Object.keys(HAZ).forEach(k=>{const c=document.querySelector(`.bar input[value=${
 let CHIKA=null;const chikaLayer=L.layerGroup().addTo(map);
 const PRICE_COLORS=[[30000,'#2c7bb6'],[60000,'#00a6ca'],[100000,'#90eb9d'],[200000,'#f9d057'],[400000,'#f29e2e'],[800000,'#e76818'],[Infinity,'#d7191c']];
 const pcol=v=>PRICE_COLORS.find(([m])=>v<m)[1];
+const tb=v=>Math.round(v*3.30579);
 const yen=v=>v>=10000?(Math.round(v/1000)/10)+'万円':v.toLocaleString()+'円';
 fetch('data/chika.json').then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){CHIKA=d;drawChika();legend()}}).catch(()=>{});
-function legend(){const lg=$('legend');lg.hidden=false;lg.innerHTML='';lg.append(el('b','公示地価（1㎡あたり）'));lg.append(el('br'));let prev=0;PRICE_COLORS.forEach(([m,c])=>{const s=el('span');const i=el('i');i.style.background=c;s.append(i,document.createTextNode(m===Infinity?`${yen(prev)}以上`:`〜${yen(m)}`));lg.append(s,el('br'));prev=m})}
+function legend(){const lg=$('legend');lg.hidden=false;lg.innerHTML='';lg.append(el('b','公示地価（1㎡あたり／坪あたり）'));lg.append(el('br'));let prev=0;PRICE_COLORS.forEach(([m,c])=>{const s=el('span');const i=el('i');i.style.background=c;s.append(i,document.createTextNode(m===Infinity?`${yen(prev)}以上（坪${yen(tb(prev))}以上）`:`〜${yen(m)}（坪〜${yen(tb(m))}）`));lg.append(s,el('br'));prev=m})}
 function drawChika(){
   chikaLayer.clearLayers();
   if(!CHIKA||!map.hasLayer(chikaLayer)||map.getZoom()<12)return;
   const b=map.getBounds().pad(.2);let n=0;
   for(const p of CHIKA){if(!b.contains([p[0],p[1]]))continue;if(++n>1500)break;
     const m=L.circleMarker([p[0],p[1]],{radius:7,color:'#fff',weight:1.5,fillColor:pcol(p[2]),fillOpacity:.95});
-    m.bindPopup(()=>{const d=el('div');d.append(el('b',`${yen(p[2])}／㎡`));d.append(el('div',`坪単価 約${yen(Math.round(p[2]*3.30579))}`));d.append(el('div',`${p[4]===1?'都道府県地価調査':'地価公示'} ${p[3]}年`));if(p[5])d.append(el('div',String(p[5])));return d});
+    m.bindPopup(()=>{const d=el('div');d.append(el('b',`${yen(p[2])}／㎡`));d.append(el('div',`坪単価 約${yen(tb(p[2]))}`));d.append(el('div',`${p[4]===1?'都道府県地価調査':'地価公示'} ${p[3]}年`));if(p[5])d.append(el('div',String(p[5])));return d});
     m.addTo(chikaLayer)}
 }
 map.on('moveend',drawChika);
@@ -198,7 +199,7 @@ function setPin(lat,lng,label){
   const nb=$('chika');nb.innerHTML='';
   if(!CHIKA){nb.append(el('p','公示地価のデータは準備中です。','unk'))}
   else{const near=nearest(lat,lng,3);if(!near.length)nb.append(el('p','近く（約5km以内）に地点がありません。','unk'));
-    near.forEach(([d,p])=>{const r=el('div',null,'row');r.append(el('span',`${p[5]?String(p[5]).slice(0,22):'地点'}（約${d<1000?Math.round(d/10)*10+'m':(d/1000).toFixed(1)+'km'}）`));r.append(el('span',`${yen(p[2])}／㎡`));nb.append(r)});
+    near.forEach(([d,p])=>{const r=el('div',null,'row');r.append(el('span',`${p[5]?String(p[5]).slice(0,22):'地点'}（約${d<1000?Math.round(d/10)*10+'m':(d/1000).toFixed(1)+'km'}）`));r.append(el('span',`${yen(p[2])}／㎡（坪 約${yen(tb(p[2]))}）`));nb.append(r)});
     cur.koji=near.length?near[0][1][2]:0}
   judge(lat,lng);updateCheck();
   $('pinbox').scrollIntoView({behavior:'smooth',block:'start'});
