@@ -56,6 +56,11 @@ form input{flex:1;border:0;background:transparent;color:var(--ink);font-size:16p
 .empty{color:var(--soft)}
 .ctr{background:var(--acc);border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .leaflet-popup-content{font:14px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif}
+.sites{max-width:1240px;margin:0 auto;padding:6px 16px 4px}
+.sites h3{margin:0 0 8px;font-size:17px;font-weight:900}
+.sites div{display:flex;flex-wrap:wrap;gap:8px}
+.sites a{border:2px solid var(--ink);border-radius:10px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;font-weight:700;text-decoration:none}
+.sites p{font-size:12px;color:var(--soft);margin:8px 0 0}
 footer{max-width:1240px;margin:0 auto;padding:18px 16px 30px;font-size:12px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -108,6 +113,11 @@ footer{max-width:1240px;margin:0 auto;padding:18px 16px 30px;font-size:12px;colo
     <div class="cta"><a class="btn" id="check" href="#" target="_blank" rel="noopener">Claudeでこの土地をチェック</a><small>メリット・デメリット、価格の材料、買う前に確認することを、あなたのClaudeが調べます（Claudeのアカウントが必要です）。</small></div>
     <p class="note">危険区域の判定は、国のハザードマップの色から読み取った目安です。区域の外でも安全とは限りません。必ず各自治体のハザードマップでも確認してください。公示地価は国が決めた基準の土地価格で、実際の売買価格とは異なります。</p>
   </div>
+</section>
+<section class="sites">
+  <h3>土地の売り物件を探す</h3>
+  <div><a href="https://suumo.jp/" target="_blank" rel="nofollow noopener">SUUMO</a><a href="https://www.homes.co.jp/" target="_blank" rel="nofollow noopener">LIFULL HOME'S</a><a href="https://www.athome.co.jp/" target="_blank" rel="nofollow noopener">アットホーム</a><a href="https://www.fudousan.or.jp/" target="_blank" rel="nofollow noopener">不動産ジャパン</a></div>
+  <p>外部のサイトが開きます。このサイトは、これらのサイトと提携していません。気になる物件が見つかったら、住所を検索してピンを刺してください。</p>
 </section>
 <footer>地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>／住所検索：国土地理院／災害リスク：<a href="https://disaportal.gsi.go.jp/hazardmapportal/hazardmap/copyright/opendata.html" target="_blank" rel="noopener">ハザードマップポータルサイト</a>（国土交通省・都道府県）／地価：<a href="https://nlftp.mlit.go.jp/ksj/" target="_blank" rel="noopener">国土数値情報（地価公示・都道府県地価調査）</a>（国土交通省）を加工して作成。このサイトは参考情報で、正式な評価ではありません。</footer>
 
