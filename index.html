@@ -53,7 +53,8 @@ form input{flex:1;border:0;background:transparent;color:var(--ink);font-size:16p
 .row.ok span:last-child{font-weight:400}
 .row.ng span{color:var(--acc);font-weight:700}
 .hsum{margin:0 0 6px;font-size:18px;font-weight:900}
-.hsum.ng{color:var(--acc)}.hsum.ok{color:var(--ok)}.unk{color:var(--soft);font-weight:400!important}
+.hsum.ng{color:var(--acc)}.hsum.ok{color:var(--ok)}
+.sub{margin:-4px 0 6px;font-size:13px;color:var(--soft)}.unk{color:var(--soft);font-weight:400!important}
 .inp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.inp label:first-child{grid-column:1/-1}
 .inp label{font-size:13px;color:var(--soft);display:grid;gap:4px}
 .inp input,.inp select{font-size:16px;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
@@ -109,7 +110,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 16px 30px;font-size:12px;colo
     <p class="addr" id="addr"></p>
     <div class="grid">
       <div class="box"><h3>危険区域（国のハザードマップ）</h3><p class="hsum" id="hazsum"></p><div id="haz"></div></div>
-      <div class="box"><h3>いちばん近い公示地価</h3><div id="chika"></div></div>
+      <div class="box"><h3>いちばん近い公示地価</h3><p class="sub">このあたりのふつうの土地の目安です</p><div id="chika"></div></div>
       <div class="box"><h3>物件の価格と広さ（任意）</h3>
         <div class="inp">
           <label>価格（万円）<input id="price" type="number" inputmode="numeric" min="0" placeholder="例：2980"></label>
