@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>① 地図で見る｜土地しらべ</title>
+<title>災害・地価の地図｜土地しらべ</title>
 <meta name="description" content="気になる土地の住所を検索してピンを刺すと、洪水・土砂災害などの危険区域と近くの公示地価がすぐわかります。Claudeでメリット・デメリットのチェックもできます。">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
@@ -54,7 +54,8 @@ form input{flex:1;border:0;background:transparent;color:var(--ink);font-size:16p
 .row.ng span{color:var(--acc);font-weight:700}
 .hsum{margin:0 0 6px;font-size:18px;font-weight:900}
 .hsum.ng{color:var(--acc)}.hsum.ok{color:var(--ok)}
-.sub{margin:-4px 0 6px;font-size:13px;color:var(--soft)}.unk{color:var(--soft);font-weight:400!important}
+.sub{margin:-4px 0 6px;font-size:13px;color:var(--soft)}
+.liq{margin:10px 0 6px;font-size:15px}.liq.ng b{color:var(--acc)}.liq.mid b{color:#b35c00}.liq.ok b{color:var(--ok)}.liq span{color:var(--soft);font-size:13px}.unk{color:var(--soft);font-weight:400!important}
 .inp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.inp label:first-child{grid-column:1/-1}
 .inp label{font-size:13px;color:var(--soft);display:grid;gap:4px}
 .inp input,.inp select{font-size:16px;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
@@ -76,7 +77,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 16px 30px;font-size:12px;colo
 </head>
 <body>
 <header>
-  <nav class="nav" aria-label="ページ"><div class="brand"><i></i>土地しらべ（仮）</div><a class="tab on" href="index.html" aria-current="page">① 地図で見る</a><a class="tab" id="toClaude" href="https://claude.ai/artifact/CJrvj4S7kXQDxoBrZtGE99" target="_blank" rel="noopener">② Claudeで調べる</a><a class="tab" href="guide.html">見方ガイド</a></nav>
+  <nav class="nav" aria-label="ページ"><div class="brand"><i></i>土地しらべ（仮）</div><a class="tab" id="toClaude" href="https://claude.ai/artifact/CJrvj4S7kXQDxoBrZtGE99" target="_blank" rel="noopener">Claudeで調べる</a><a class="tab on" href="index.html" aria-current="page">災害・地価の地図</a><a class="tab" href="guide.html">見方ガイド</a></nav>
   <h1>災害の危険と土地の値段を、地図ですぐ確認</h1>
   <div class="go"><b>物件を探す</b><a href="https://suumo.jp/" target="_blank" rel="nofollow noopener">SUUMO</a><a href="https://www.homes.co.jp/" target="_blank" rel="nofollow noopener">LIFULL HOME'S</a><a href="https://www.athome.co.jp/" target="_blank" rel="nofollow noopener">アットホーム</a><a href="https://www.fudousan.or.jp/" target="_blank" rel="nofollow noopener">不動産ジャパン</a><small>外部のサイトが開きます。これらのサイトとは提携していません。</small></div>
   <p class="lead">気になる物件の住所を検索して、地図にピンを刺してください。危険区域と近くの土地価格がすぐわかります。</p>
@@ -109,7 +110,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 16px 30px;font-size:12px;colo
     <h2>ピンを刺した場所</h2>
     <p class="addr" id="addr"></p>
     <div class="grid">
-      <div class="box"><h3>危険区域（国のハザードマップ）</h3><p class="hsum" id="hazsum"></p><div id="haz"></div></div>
+      <div class="box"><h3>危険区域（国のハザードマップ）</h3><p class="hsum" id="hazsum"></p><div id="haz"></div><p class="liq" id="liq"></p><p class="sub">液状化は、約250m四方ごとの地形から見た目安です。小さな埋立地などは反映されないことがあります。</p></div>
       <div class="box"><h3>いちばん近い公示地価</h3><p class="sub">このあたりのふつうの土地の目安です</p><div id="chika"></div></div>
       <div class="box"><h3>物件の価格と広さ（任意）</h3>
         <div class="inp">
@@ -178,8 +179,8 @@ function nearest(lat,lng,k){if(!CHIKA)return[];const R=6371000,toR=Math.PI/180;c
 
 // ---- ハザード判定（タイルの色を読む） ----
 function tileXY(lat,lng,z){const n=2**z;const x=(lng+180)/360*n;const r=lat*Math.PI/180;const y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;return{tx:Math.floor(x),ty:Math.floor(y),px:Math.floor((x%1)*256),py:Math.floor((y%1)*256)}}
-async function pixel(path,lat,lng){
-  const z=17,{tx,ty,px,py}=tileXY(lat,lng,z);
+async function pixel(path,lat,lng,zz){
+  const z=zz||17,{tx,ty,px,py}=tileXY(lat,lng,z);
   const r=await fetch(`${HZ}${path}/${z}/${tx}/${ty}.png`,{mode:'cors'});
   if(r.status===404)return[0,0,0,0];
   if(!r.ok)throw new Error('http');
@@ -189,6 +190,15 @@ async function pixel(path,lat,lng){
 const FLOOD=[[0,[247,245,169],'0.5m未満'],[1,[255,216,192],'0.5〜3m'],[2,[255,183,183],'3〜5m'],[3,[255,145,145],'5〜10m'],[4,[242,133,201],'10〜20m'],[5,[220,122,220],'20m以上']];
 function floodLevel(c){let best=null,bd=1e9;for(const f of FLOOD){const d=(c[0]-f[1][0])**2+(c[1]-f[1][1])**2+(c[2]-f[1][2])**2;if(d<bd){bd=d;best=f}}return best}
 let hazState={};
+const LIQ=[[5,[200,0,255],'強い','埋立地や旧河道など'],[4,[255,40,0],'やや強い','干拓地や自然堤防など'],[3,[255,170,0],'ふつう','ゆるやかな谷底低地・扇状地など'],[2,[255,245,0],'やや弱い','急な谷底低地・扇状地など'],[1,[200,200,203],'弱い','山地や丘陵など']];
+let liqLevel=0;
+async function judgeLiq(lat,lng){const box=$('liq');box.textContent='液状化のしやすさ：確認中…';box.className='liq unk';liqLevel=0;
+  try{const c=await pixel('08_03_ekijoka_zenkoku',lat,lng,15);
+    if(c[3]<40){box.textContent='液状化のしやすさ：判定できません（水面や範囲外）'}
+    else{let best=null,bd=1e9;for(const f of LIQ){const d=(c[0]-f[1][0])**2+(c[1]-f[1][1])**2+(c[2]-f[1][2])**2;if(d<bd){bd=d;best=f}}
+      liqLevel=best[0];box.textContent='';box.append(el('b',`液状化のしやすさ（目安）：${best[2]}`),el('span',`（${best[3]}）`));box.className='liq '+(best[0]>=4?'ng':best[0]>=3?'mid':'ok')}
+  }catch(e){box.textContent='液状化のしやすさ：判定できません';box.className='liq unk'}
+  updateCheck()}
 async function judge(lat,lng){
   const box=$('haz');box.innerHTML='';hazState={};
   const hs=$('hazsum');hs.textContent='確認中…';hs.className='hsum unk';
@@ -222,7 +232,7 @@ function setPin(lat,lng,label){
   else{const near=nearest(lat,lng,1);if(!near.length)nb.append(el('p','近く（約5km以内）に地点がありません。','unk'));
     near.forEach(([d,p])=>{const r=el('div',null,'row');r.append(el('span',`${p[5]?String(p[5]).slice(0,22):'地点'}（約${d<1000?Math.round(d/10)*10+'m':(d/1000).toFixed(1)+'km'}）`));r.append(el('span',`${yen(p[2])}／㎡（坪 約${yen(tb(p[2]))}）`));nb.append(r)});
     cur.koji=near.length?near[0][1][2]:0}
-  judge(lat,lng);updateCheck();
+  judge(lat,lng);judgeLiq(lat,lng);updateCheck();
   $('pinbox').scrollIntoView({behavior:'smooth',block:'start'});
 }
 map.on('click',e=>setPin(e.latlng.lat,e.latlng.lng));
@@ -242,6 +252,7 @@ function updateCheck(){
   if(cur.koji)tok.push('k'+cur.koji);
   const H={flood:'f',doseki:'d',kyukei:'y',jisuberi:'j',tsunami:'t',takashio:'s'};
   Object.entries(H).forEach(([k,c])=>{if(k in hazState)tok.push(c+hazState[k])});
+  if(liqLevel)tok.push('e'+liqLevel);
   $('check').href=CHECK_URL+'#'+tok.join('-')+(cur.addr?'&q='+encodeURIComponent(cur.addr):'');$('toClaude').href=$('check').href;
 }
 const r1=v=>String(Math.round(v*10)/10);
